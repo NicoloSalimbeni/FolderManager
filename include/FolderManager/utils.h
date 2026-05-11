@@ -7,7 +7,8 @@
 #include <stdexcept>
 #include <string>
 
-namespace utils {
+namespace utils
+{
 std::string getEnv(const char *env_name);
 std::string executeInTerminal(const char *cmd);
 } // namespace utils

@@ -1,0 +1,6 @@
+# Language:        Cpp
+BasedOnStyle: Microsoft
+TabWidth: 2
+IndentWidth: 2
+AlignConsecutiveAssignments: Consecutive
+ColumnLimit: 150

@@ -4,13 +4,15 @@
 #include <deque>
 #include <stdexcept>
 
-TEST(Folder, constructor) {
+TEST(Folder, constructor)
+{
   Folder f("folder_1");
   ASSERT_EQ(f.getName(), "folder_1");
   std::cout << f.getPath() << std::endl;
 }
 
-TEST(Folder, getters) {
+TEST(Folder, getters)
+{
   Folder f("folder_1");
 
   auto folders = f.getAllFolders();
@@ -25,17 +27,18 @@ TEST(Folder, getters) {
     std::cout << f_tmp->getFullPath() << std::endl;
 }
 
-TEST(Folder, finders) {
+TEST(Folder, finders)
+{
   Folder folder("folder_1");
 
   auto f = folder.findFile("File_1_1.cpp");
   std::cout << f->getFullPath() << std::endl;
 
-  ASSERT_THROW(folder.findFileComposite({"File_1_1_1", "txt"}, true),
-               std::runtime_error);
+  ASSERT_THROW(folder.findFileComposite({"File_1_1_1", "txt"}, true), std::runtime_error);
 }
 
-TEST(Folder, present_folder) {
+TEST(Folder, present_folder)
+{
   Folder f(".");
   std::cout << f.getPath() << std::endl;
   std::cout << f.getName() << std::endl;

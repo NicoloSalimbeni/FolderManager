@@ -1,12 +1,13 @@
 #pragma once
 #include "FolderManager/Folder.hpp"
 #include <string>
-class File {
+class File
+{
 public:
   File(std::string path);
   ~File() = default;
 
-  File(const File &) = delete;
+  File(const File &)            = delete;
   File &operator=(const File &) = delete;
 
   std::string getFileType();

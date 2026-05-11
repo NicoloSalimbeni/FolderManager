@@ -5,30 +5,25 @@
 
 class File;
 
-class Folder {
+class Folder
+{
 public:
   Folder(std::string path);
   ~Folder();
 
-  Folder(const Folder &) = delete;
+  Folder(const Folder &)            = delete;
   Folder &operator=(const Folder &) = delete;
 
   // file finders
-  std::vector<File *> findFilesComposite(std::vector<std::string> substrings,
-                                         bool recursive = false);
+  std::vector<File *> findFilesComposite(std::vector<std::string> substrings, bool recursive = false);
   std::vector<File *> findFiles(std::string fileName, bool recursive = false);
-  File *findFileComposite(std::vector<std::string> substrings,
-                          bool recursive = false);
+  File *findFileComposite(std::vector<std::string> substrings, bool recursive = false);
   File *findFile(std::string fileName, bool recursive = false);
 
   // folder finders
-  std::vector<Folder *>
-  findFoldersComposite(std::vector<std::string> substrings,
-                       bool recursive = false);
-  std::vector<Folder *> findFolders(std::string folderName,
-                                    bool recursive = false);
-  Folder *findFolderComposite(std::vector<std::string> substrings,
-                              bool recursive = false);
+  std::vector<Folder *> findFoldersComposite(std::vector<std::string> substrings, bool recursive = false);
+  std::vector<Folder *> findFolders(std::string folderName, bool recursive = false);
+  Folder *findFolderComposite(std::vector<std::string> substrings, bool recursive = false);
   Folder *findFolder(std::string folderName, bool recursive = false);
 
   std::string getName();
