@@ -55,7 +55,6 @@ File::File(std::string path) {
   }
 
   name_ = path.substr(index, index_type - index - 1);
-  std::cout << index << " " << index_type << std::endl;
 
   // identify full path of the file
   path_ = utils::executeInTerminal(std::string("realpath " + path).c_str());

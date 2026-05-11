@@ -4,12 +4,16 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
-Folder::Folder(std::string path) : path_(path) {
+Folder::Folder(std::string path) {
+
+  path_ = utils::executeInTerminal(std::string("realpath " + path).c_str());
+
   // search for folder name in the path
-  int index = path.size() - 1;
+  int index = path_.size() - 1;
   while (index >= 0) {
-    if (path.at(index) != '/') {
+    if (path_.at(index) != '/') {
       if (index != 0) {
         index--;
         continue;
@@ -21,18 +25,29 @@ Folder::Folder(std::string path) : path_(path) {
     break;
   }
 
-  name_ = path.substr(index, path.size() - index);
+  name_ = path_.substr(index, path_.size() - index);
 
   folders_ = findFoldersIn(path);
   files_ = findFilesIn(path);
+}
+
+Folder::~Folder() {
+  for (auto f : folders_) {
+    delete f;
+  }
+
+  for (auto f : files_) {
+    delete f;
+  }
 }
 
 // ################
 // # File Finders #
 // ################
 
-std::vector<File *> Folder::findFiles(std::vector<std::string> substrings,
-                                      bool recursive) {
+std::vector<File *>
+Folder::findFilesComposite(std::vector<std::string> substrings,
+                           bool recursive) {
   if (substrings.size() == 0) {
     throw std::runtime_error("substrings is empy in Folder::findFles()");
   }
@@ -41,7 +56,7 @@ std::vector<File *> Folder::findFiles(std::vector<std::string> substrings,
 
   if (recursive) {
     for (auto folder : folders_) {
-      auto filesFound_tmp = folder->findFiles(substrings, recursive);
+      auto filesFound_tmp = folder->findFilesComposite(substrings, recursive);
       filesFound.insert(filesFound.end(), filesFound_tmp.begin(),
                         filesFound_tmp.end());
     }
@@ -66,28 +81,29 @@ std::vector<File *> Folder::findFiles(std::vector<std::string> substrings,
 }
 
 std::vector<File *> Folder::findFiles(std::string fileName, bool recursive) {
-  return findFiles({fileName}, recursive);
+  return findFilesComposite({fileName}, recursive);
 }
 
-File *Folder::findFile(std::vector<std::string> substring, bool recursive) {
-  auto match = findFiles(substring, recursive);
+File *Folder::findFileComposite(std::vector<std::string> substring,
+                                bool recursive) {
+  auto match = findFilesComposite(substring, recursive);
   if (match.size() != 1) {
-    throw std::runtime_error(
-        "Folder::findFile more than 1 match found. Only one expected");
+    throw std::runtime_error("Folder::findFile number of matches found != 1");
   }
   return match.at(0);
 }
 
 File *Folder::findFile(std::string fileName, bool recursive) {
-  return findFile({fileName}, recursive);
+  return findFileComposite({fileName}, recursive);
 }
 
 // ##################
 // # Folder finders #
 // ##################
 
-std::vector<Folder *> Folder::findFolders(std::vector<std::string> substrings,
-                                          bool recursive) {
+std::vector<Folder *>
+Folder::findFoldersComposite(std::vector<std::string> substrings,
+                             bool recursive) {
   if (substrings.size() == 0) {
     throw std::runtime_error("substrings is empy in Folder::findFolders()");
   }
@@ -96,7 +112,8 @@ std::vector<Folder *> Folder::findFolders(std::vector<std::string> substrings,
 
   if (recursive) {
     for (auto folder : folders_) {
-      auto foldersFound_tmp = folder->findFolders(substrings, recursive);
+      auto foldersFound_tmp =
+          folder->findFoldersComposite(substrings, recursive);
       foldersFound.insert(foldersFound.end(), foldersFound_tmp.begin(),
                           foldersFound_tmp.end());
     }
@@ -122,20 +139,22 @@ std::vector<Folder *> Folder::findFolders(std::vector<std::string> substrings,
 
 std::vector<Folder *> Folder::findFolders(std::string folderName,
                                           bool recursive) {
-  return findFolders({folderName}, recursive);
+  std::vector<std::string> s = {folderName};
+  return findFoldersComposite(s, recursive);
 }
 
-Folder *Folder::findFolder(std::vector<std::string> substring, bool recursive) {
-  auto match = findFolders(substring, recursive);
+Folder *Folder::findFolderComposite(std::vector<std::string> substring,
+                                    bool recursive) {
+  auto match = findFoldersComposite(substring, recursive);
   if (match.size() != 1) {
-    throw std::runtime_error(
-        "Folder::findFolder more than 1 match found. Only one expected");
+    throw std::runtime_error("Folder::findFolder number of matches found != 1");
   }
   return match.at(0);
 }
 
 Folder *Folder::findFolder(std::string folderName, bool recursive) {
-  return findFolder({folderName}, recursive);
+  std::vector<std::string> s = {folderName};
+  return findFolderComposite(s, recursive);
 }
 
 // ###########
@@ -145,6 +164,9 @@ Folder *Folder::findFolder(std::string folderName, bool recursive) {
 std::string Folder::getName() { return name_; }
 
 std::string Folder::getPath() { return path_; }
+
+std::vector<Folder *> Folder::getAllFolders() { return folders_; }
+std::vector<File *> Folder::getAllFiles() { return files_; }
 
 // ###########
 // # helpers #
