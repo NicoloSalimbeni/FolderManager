@@ -8,7 +8,7 @@ class File;
 class Folder
 {
 public:
-  Folder(std::string path);
+  Folder(std::string path, bool recursive = true);
   ~Folder();
 
   Folder(const Folder &)            = delete;

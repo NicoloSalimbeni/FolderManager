@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-Folder::Folder(std::string path)
+Folder::Folder(std::string path, bool recursive)
 {
 
   path_ = utils::executeInTerminal(std::string("realpath " + path).c_str());
@@ -33,8 +33,9 @@ Folder::Folder(std::string path)
 
   name_ = path_.substr(index, path_.size() - index);
 
-  folders_ = findFoldersIn(path);
-  files_   = findFilesIn(path);
+  if (recursive)
+    folders_ = findFoldersIn(path);
+  files_ = findFilesIn(path);
 }
 
 Folder::~Folder()
