@@ -213,7 +213,7 @@ std::vector<File *> Folder::findFilesIn(std::string path)
   std::vector<File *> loadedFiles = {};
 
   std::stringstream command("");
-  command << "find $(realpath \"" << path << "\") -maxdepth 1 -type f";
+  command << "find $(realpath \"" << path << "\") -maxdepth 1 -type f,c";
 
   std::string filesFound = utils::executeInTerminal(command.str().c_str());
   std::stringstream streamOfFiles(filesFound);
